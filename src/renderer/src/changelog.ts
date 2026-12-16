@@ -6,6 +6,13 @@ export interface ChangelogEntry {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: '1.8.3',
+    date: '2026-12-16',
+    items: [
+      '会话列表优化：免打扰会话有新消息时头像显示红点，预览前显示未读条数；群消息显示发送者；图片、文件、视频、位置等消息只显示类型',
+    ]
+  },
+  {
     version: '1.8.2',
     date: '2026-11-07',
     items: [

@@ -7,6 +7,7 @@ import { useUIStore } from '@/stores/useUIStore'
 import UserAvatar from '@/components/common/UserAvatar.vue'
 import MessageConfig from '@/websocket/message/messageConfig'
 import TimeUtils from '@/websocket/utils/timeUtils'
+import webSocketClient from '@/websocket/websocketcli'
 
 const props = defineProps<{ conversation: StateConversationInfo; isActive: boolean }>()
 const emit = defineEmits<{ (e: 'context-menu', event: MouseEvent, conv: StateConversationInfo): void }>()
@@ -16,11 +17,29 @@ const { userInfoList, minuteTick } = storeToRefs(uiStore)
 
 const isGroup = computed(() => props.conversation.conversationInfo.conversationType === 1)
 
+// 非文本消息只显示类型摘要（同微信）
+function contentDigest(content: any): string {
+  const type = content?.type
+  const text = content?.searchableContent || content?.content || ''
+  switch (type) {
+    case 1: case 9: return text // 文本
+    case 2: return '[语音]'
+    case 3: return '[图片]'
+    case 4: return '[位置]'
+    case 5: return '[文件]'
+    case 6: return '[视频]'
+    case 7: return '[动态表情]'
+    case 8: return content?.searchableContent ? '[链接] ' + content.searchableContent : '[链接]'
+    case 400: return '[网络电话]'
+    default: return text || '[消息]'
+  }
+}
+
 const lastMessageText = computed(() => {
   const msg = props.conversation.conversationInfo.lastMessage
   if (!msg) return ''
-  // Notifications (type ≥ 80) must always be decoded — searchableContent may be raw data, not display text
-  if (msg.content?.type !== undefined && msg.content.type >= 80) {
+  // Notifications (type ≥ 80, 除网络电话) must always be decoded — searchableContent may be raw data, not display text
+  if (msg.content?.type !== undefined && msg.content.type >= 80 && msg.content.type < 400) {
     // Depend on userInfoList so the text re-resolves when user info is fetched
     void userInfoList.value
     try {
@@ -28,7 +47,16 @@ const lastMessageText = computed(() => {
       return mc?.formatNotification?.() ?? mc?.digest?.() ?? ''
     } catch { return '' }
   }
-  return msg.content?.searchableContent || msg.content?.content || ''
+  let text = contentDigest(msg.content)
+  // 群聊他人消息显示"发送者: 摘要"
+  if (isGroup.value && msg.direction === 1 && msg.from) {
+    void userInfoList.value
+    const sender = webSocketClient.getDisplayName(msg.from)
+    if (sender) text = sender + ': ' + text
+  }
+  // 免打扰且多条未读：前缀"[N条]"
+  if (isSilent.value && unread.value > 1) text = `[${unread.value}条] ` + text
+  return text
 })
 
 const timeText = computed(() => {
@@ -56,6 +84,7 @@ function select() { convStore.selectConversation(props.conversation.conversation
         :size="42"
         :is-group="isGroup"
       />
+      <span v-if="isSilent && unread > 0" class="unread-dot"></span>
     </div>
     <div class="info">
       <div class="top-row">
@@ -70,7 +99,7 @@ function select() { convStore.selectConversation(props.conversation.conversation
       <div class="bottom-row">
         <span v-if="isAtMe" class="at-me-tag">[有人@我]</span>
         <span class="preview" :class="{ 'has-unread': unread > 0 }">{{ lastMessageText || '暂无消息' }}</span>
-        <span v-if="unread > 0" class="unread-badge">{{ unread > 99 ? '99+' : unread }}</span>
+        <span v-if="unread > 0 && !isSilent" class="unread-badge">{{ unread > 99 ? '99+' : unread }}</span>
       </div>
     </div>
   </div>
@@ -114,7 +143,15 @@ function select() { convStore.selectConversation(props.conversation.conversation
   border-radius: 0 var(--radius-md) 0 0;
 }
 
-.avatar-wrap { flex-shrink: 0; }
+.avatar-wrap { flex-shrink: 0; position: relative; }
+/* 免打扰未读：头像右上角红点 */
+.unread-dot {
+  position: absolute;
+  top: -3px; right: -3px;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--danger);
+}
 .bottom-row {
   display: flex;
   align-items: center;
