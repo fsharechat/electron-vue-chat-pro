@@ -6,9 +6,10 @@ on:
       - 'v*'
 
 jobs:
-  # macOS：固定 macos-26（arm64 runner），同时打 Intel(x64) + Apple Silicon(arm64)
+  # macOS：固定 macos-15（arm64 runner），同时打 Intel(x64) + Apple Silicon(arm64)
+  # macos-26 托管机器少，v1.8.4 发布时长时间排不到机器，改用机器更多的 macos-15
   build-mac:
-    runs-on: macos-26
+    runs-on: macos-15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
