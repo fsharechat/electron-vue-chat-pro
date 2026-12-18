@@ -548,9 +548,11 @@ async function downloadFile() {
   color: #fff;
   border-radius: var(--radius-lg) var(--radius-sm) var(--radius-lg) var(--radius-lg);
 }
+/* 与日期 / 号码（MarkdownText 的 .text-link）同为浅靛 indigo-200，紫底上对比度 4.22:1 */
 .bubble-self :deep(a) {
-  color: rgba(255, 255, 255, 0.85);
+  color: #c7d2fe;
   text-decoration: underline;
+  text-decoration-color: rgba(199, 210, 254, 0.7);
   text-underline-offset: 2px;
   word-break: break-all;
 }

@@ -16,6 +16,7 @@ const expandedIds = new Set<string>()
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { marked } from 'marked'
+import { decorateTextLinks } from '@/utils/textLinks'
 
 const props = defineProps<{
   content: string
@@ -47,6 +48,16 @@ const collapsed = computed(() => isCollapsible.value && !expanded.value)
 // 消息里的链接交给系统浏览器打开;否则 <a> 会让窗口跳转,
 // 被主进程 will-navigate 拦截后转成下载,弹出另存为对话框
 function onLinkClick(e: MouseEvent) {
+  // 日期 / 号码：点击复制，短暂显示「已复制」
+  const detected = (e.target as HTMLElement | null)?.closest('.text-link') as HTMLElement | null
+  if (detected) {
+    e.stopPropagation()
+    const text = detected.textContent ?? ''
+    if (text) window.electronAPI?.writeTextToClipboard(text)
+    detected.classList.add('copied')
+    window.setTimeout(() => detected.classList.remove('copied'), 1200)
+    return
+  }
   const a = (e.target as HTMLElement | null)?.closest('a[href]') as HTMLAnchorElement | null
   if (!a) return
   e.preventDefault()
@@ -67,7 +78,9 @@ const rendered = computed(() => {
       return cached
     }
   }
-  const html = (marked.parse(replaceFace(raw), { breaks: true }) as string).trimEnd()
+  // 流式输出每个 token 都要重算，识别留到输出结束再做
+  const parsed = (marked.parse(replaceFace(raw), { breaks: true }) as string).trimEnd()
+  const html = props.streaming ? parsed : decorateTextLinks(parsed)
   if (!props.streaming) {
     if (parseCache.size >= MAX_CACHE_SIZE) {
       parseCache.delete(parseCache.keys().next().value as string)
@@ -106,7 +119,43 @@ const rendered = computed(() => {
 .bubble-self .md-expand-btn { color: rgba(255, 255, 255, 0.85); text-decoration: underline; text-underline-offset: 2px; }
 .streaming-cursor { display: inline-block; margin-left: 2px; animation: blink 0.8s step-start infinite; }
 @keyframes blink { 0%, 100% { opacity: 1 } 50% { opacity: 0 } }
-.markdown-text :deep(a) { color: var(--accent); word-break: break-all; }
+.markdown-text :deep(a) {
+  color: var(--accent);
+  word-break: break-all;
+  /* 与日期 / 号码一致：同色半透明下划线（发送端颜色由 MessageBubble 的 .bubble-self 覆盖） */
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 60%, transparent);
+  text-underline-offset: 3px;
+}
+/* 日期时间、号码：与链接同色 + 半透明下划线，点击复制 */
+.markdown-text :deep(.text-link) {
+  position: relative;
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 60%, transparent);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+/* 发送端气泡是靛紫底(#4f46e5)，白字下划线与正文分不开：改用浅靛 indigo-200，对比度 4.22:1（接收端的 #6366f1 与紫底同色系，仅 1.41:1） */
+.bubble-self .markdown-text :deep(.text-link) {
+  color: #c7d2fe;
+  text-decoration-color: rgba(199, 210, 254, 0.7);
+}
+.markdown-text :deep(.text-link.copied)::after {
+  content: '已复制';
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.75);
+  pointer-events: none;
+}
 .markdown-text :deep(code) {
   background: rgba(0, 0, 0, 0.15);
   color: inherit;

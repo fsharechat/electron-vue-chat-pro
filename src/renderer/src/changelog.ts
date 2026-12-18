@@ -6,6 +6,14 @@ export interface ChangelogEntry {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: '1.8.4',
+    date: '2026-12-18',
+    items: [
+      '消息里的日期时间、电话号码、取票码 / 验证码等长数字自动加下划线高亮，点击即可复制',
+      '链接统一加下划线；发送气泡里的链接改为浅靛色，在紫色气泡上更清晰',
+    ]
+  },
+  {
     version: '1.8.3',
     date: '2026-12-16',
     items: [
