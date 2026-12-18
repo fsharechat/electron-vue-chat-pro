@@ -6,6 +6,13 @@ export interface ChangelogEntry {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: '1.8.5',
+    date: '2026-12-18',
+    items: [
+      '视频消息右上角显示视频时长（Android、iOS 新版发出的视频带时长）',
+    ]
+  },
+  {
     version: '1.8.4',
     date: '2026-12-18',
     items: [

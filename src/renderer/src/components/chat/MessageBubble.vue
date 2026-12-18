@@ -93,6 +93,19 @@ const locationData = computed(() => {
   } catch { return null }
 })
 const isVoip = computed(() => props.message.content.type >= 400)
+// 视频时长（秒）；旧版客户端发出的视频没有，为 0 时不显示
+const videoDuration = computed(() => {
+  if (!isVideo.value) return 0
+  try {
+    const mc = MessageConfig.convert2MessageContent(props.message.from, props.message.content) as any
+    return mc.duration > 0 ? mc.duration : 0
+  } catch { return 0 }
+})
+const videoDurationText = computed(() => {
+  const d = videoDuration.value
+  return `${Math.floor(d / 60)}:${String(d % 60).padStart(2, '0')}`
+})
+const videoPlaying = ref(false)
 
 const voipText = computed(() => {
   if (!isVoip.value) return ''
@@ -395,10 +408,15 @@ async function downloadFile() {
               <span v-else class="dl-arrow">↓</span>
             </span>
           </div>
-          <video v-else-if="isVideo"
-            :src="message.content.remoteMediaUrl"
-            :poster="thumbnailSrc" controls width="250" style="border-radius:4px;max-height:330px"
-          ></video>
+          <div v-else-if="isVideo" class="video-wrap">
+            <video
+              :src="message.content.remoteMediaUrl"
+              :poster="thumbnailSrc" controls width="250" style="border-radius:4px;max-height:330px"
+              @play="videoPlaying = true" @pause="videoPlaying = false" @ended="videoPlaying = false"
+            ></video>
+            <!-- 右上角：底部是原生播放控制条 -->
+            <span v-if="videoDuration > 0 && !videoPlaying" class="video-duration">{{ videoDurationText }}</span>
+          </div>
           <LocationMessage
             v-else-if="isLocation && locationData"
             :title="locationData.title"
@@ -430,6 +448,24 @@ async function downloadFile() {
 </template>
 
 <style scoped>
+.video-wrap {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+}
+.video-duration {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
 /* ── Time divider ─────────────────────────────────────── */
 .time-divider {
   text-align: center;
