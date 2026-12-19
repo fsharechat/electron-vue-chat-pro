@@ -35,6 +35,7 @@ export const useAuthStore = defineStore('auth', () => {
       const map: Record<string, () => void | Promise<void>> = {
         setOnlineStatus:          () => uiStore.setOnlineStatus(data),
         changetFirstLogin:        () => uiStore.setFirstLogin(data),
+        setInitialSyncing:        () => uiStore.setInitialSyncing(data),
         changeEmptyMessageState:  () => { uiStore.emptyMessage = data },
         updateFriendList:         () => friendStore.updateFriendList(data),
         updateFriendIds:          () => friendStore.updateFriendIds(data),
@@ -71,6 +72,8 @@ export const useAuthStore = defineStore('auth', () => {
     webSocketClient.setInstance(vueSocket)
 
     uiStore.setFirstLogin(true)
+    // 本地没有消息游标说明是首次登录，在连接和首次拉取完成前会话列表显示骨架屏
+    uiStore.setInitialSyncing(!LocalStore.getLastMessageSeq())
     uiStore.initNotify()
 
     const convs = LocalStore.getConversations()

@@ -11,6 +11,10 @@ import LocalStore from '@/websocket/store/localstore'
 export const useUIStore = defineStore('ui', () => {
   const onlineStatus = ref(false)
   const firstLogin = ref(false)
+  // 首次登录（本地没有消息游标）拉取首屏期间为 true，会话列表为空时显示骨架屏。
+  // 第一批拉取结果处理完、断线或 30 秒兜底后置为 false，避免一直停在加载状态
+  const initialSyncing = ref(false)
+  let initialSyncTimer: ReturnType<typeof setTimeout> | null = null
   const appHeight = ref(638)
   const visibilityState = ref('visible')
   const windowFocused = ref(true)
@@ -147,7 +151,17 @@ export const useUIStore = defineStore('ui', () => {
   }
 
   function setVueSocket(ws: any) { _vueSocket = ws }
-  function setOnlineStatus(status: boolean) { onlineStatus.value = status }
+  function setOnlineStatus(status: boolean) {
+    onlineStatus.value = status
+    if (!status) setInitialSyncing(false)
+  }
+  function setInitialSyncing(val: boolean) {
+    initialSyncing.value = val
+    if (initialSyncTimer) { clearTimeout(initialSyncTimer); initialSyncTimer = null }
+    if (val) {
+      initialSyncTimer = setTimeout(() => { initialSyncing.value = false; initialSyncTimer = null }, 30000)
+    }
+  }
   function setFirstLogin(val: boolean) { firstLogin.value = val }
   function visibilityChange(state: string) { visibilityState.value = state }
   function setWindowFocused(focused: boolean) { windowFocused.value = focused }
@@ -227,6 +241,7 @@ export const useUIStore = defineStore('ui', () => {
     userInfoList.value = []
     stateMessageReports.value = []
     onlineStatus.value = false
+    setInitialSyncing(false)
     showChatBox.value = false
     showGroupInfo.value = false
   }
@@ -235,14 +250,14 @@ export const useUIStore = defineStore('ui', () => {
   watch(stateMessageReports, val => LocalStore.setMessageReports(val), { deep: true })
 
   return {
-    onlineStatus, firstLogin, appHeight, visibilityState, windowFocused, isAppVisible,
+    onlineStatus, firstLogin, initialSyncing, appHeight, visibilityState, windowFocused, isAppVisible,
     showChatBox, showAudioBox, showSearchFriendDialog, showCreateGroupDialog,
     showRelayMessageDialog, showGroupCallVideoDialog, showGroupInfo,
     showMessageRightMenu, currentRightMenuMessage, waitUserIds,
     emptyMessage, isWinMaxed, stateMessageReports, groupCallMembers,
     minuteTick, userInfoList, emojis, unreadTotalCount,
     currentAudioMessageId,
-    initNotify, setVueSocket, setOnlineStatus, setFirstLogin, visibilityChange, setWindowFocused,
+    initNotify, setVueSocket, setOnlineStatus, setFirstLogin, setInitialSyncing, visibilityChange, setWindowFocused,
     updateUserInfos, addMessageReport, uploadReport, playMsgNotify,
     playAudio, stopAudio, reset,
   }

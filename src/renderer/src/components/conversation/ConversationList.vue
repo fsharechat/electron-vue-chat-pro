@@ -2,12 +2,18 @@
 import { ref, computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useConversationStore } from '@/stores/useConversationStore'
+import { useUIStore } from '@/stores/useUIStore'
 import type { StateConversationInfo } from '@/types'
 import SearchBar from '@/components/common/SearchBar.vue'
 import ConversationItem from './ConversationItem.vue'
+import ConversationSkeleton from './ConversationSkeleton.vue'
 
 const convStore = useConversationStore()
-const { searchedConversationList, selectTarget } = storeToRefs(convStore)
+const { conversations, searchedConversationList, selectTarget } = storeToRefs(convStore)
+const { initialSyncing } = storeToRefs(useUIStore())
+
+// 首次登录拉取期间、还没有任何会话时，用骨架屏铺满列表区域
+const showSkeleton = computed(() => initialSyncing.value && conversations.value.length === 0)
 
 const showScrollbar = ref(false)
 
@@ -78,7 +84,8 @@ function onMenuSelect(key: string) {
         @select="onMenuSelect"
         @clickoutside="menuVisible = false"
       />
-      <div v-if="searchedConversationList.length === 0" class="empty-state">
+      <ConversationSkeleton v-if="showSkeleton" />
+      <div v-else-if="searchedConversationList.length === 0" class="empty-state">
         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-muted); margin-bottom: 8px">
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
         </svg>

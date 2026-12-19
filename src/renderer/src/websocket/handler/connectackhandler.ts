@@ -39,6 +39,7 @@ export default class ConnectAckHandler extends AbstractMessageHandler{
         if(!lastMessageSeq){
             lastMessageSeq = '0';
             this.vueWebsocket.sendAction('changetFirstLogin',true);
+            this.vueWebsocket.sendAction('setInitialSyncing',true);
         } else {
             this.vueWebsocket.sendAction('changetFirstLogin',false);
         }

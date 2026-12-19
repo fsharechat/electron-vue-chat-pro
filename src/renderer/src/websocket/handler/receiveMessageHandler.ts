@@ -97,7 +97,11 @@ export default class ReceiveMessageHandler extends AbstractMessageHandler {
           }
           ChatManager.onReceiveMessage(protoMessage);
         } 
-        if(String(content.head) === '0' && String(content.current) === '0') return;
+        // 新用户没有任何消息时，首次拉取的应答也是 head=0、current=0，同样要结束骨架屏
+        if(String(content.head) === '0' && String(content.current) === '0'){
+          this.vueWebsocket.sendAction('setInitialSyncing', false);
+          return;
+        }
         // 服务端截断的会话：丢掉断层以下的缓存，往上翻时从断层处拉远程补齐
         const gaps = content.gapList || [];
         for(; task.gapIndex < gaps.length; task.gapIndex++){
@@ -111,6 +115,7 @@ export default class ReceiveMessageHandler extends AbstractMessageHandler {
           this.vueWebsocket.sendAction('commitMessageSync', content.head);
         }
         this.vueWebsocket.sendAction('changetFirstLogin',false);
+        this.vueWebsocket.sendAction('setInitialSyncing', false);
         this.vueWebsocket.sendAction('syncGroupInfos', null);
         this.vueWebsocket.sendAction('syncUserInfos', null);
       }

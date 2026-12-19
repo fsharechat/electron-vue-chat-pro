@@ -6,6 +6,13 @@ export interface ChangelogEntry {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: '1.8.6',
+    date: '2026-12-19',
+    items: [
+      '首次登录加载会话时，会话列表显示铺满的加载占位和扫光动画；加载完仍没有会话时显示「暂无会话」',
+    ]
+  },
+  {
     version: '1.8.5',
     date: '2026-12-18',
     items: [
