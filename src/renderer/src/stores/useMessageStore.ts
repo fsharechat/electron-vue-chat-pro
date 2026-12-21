@@ -16,6 +16,7 @@ import webSocketClient from '@/websocket/websocketcli'
 import Conversation from '@/websocket/model/conversation'
 import WsProtoMessage from '@/websocket/message/protomessage'
 import { CALL_STATUS_CONNECTED, CALL_STATUS_ENDED } from '@/webrtc/callRecordText'
+import type { QuoteInfo } from '@/websocket/message/quote'
 
 // 语音「已播放」上线前本地已有的他人语音都是 Unread，首次加载时一次性置为 Played，避免升级后满屏红点
 const VOICE_PLAYED_MIGRATION_KEY = 'voice-played-migrated-v1'
@@ -55,6 +56,11 @@ export const useMessageStore = defineStore('message', () => {
 
   const incomingMsgTrigger = ref(0)
   function triggerIncoming() { incomingMsgTrigger.value++ }
+
+  // 输入框上方待发送的引用；target 记录是在哪个会话发起的，切走会话即失效
+  const quoteDraft = ref<{ target: string; quote: QuoteInfo } | null>(null)
+  function setQuoteDraft(target: string, quote: QuoteInfo) { quoteDraft.value = { target, quote } }
+  function clearQuoteDraft() { quoteDraft.value = null }
 
   const selectedChat = computed(() => {
     const convStore = useConversationStore()
@@ -445,6 +451,7 @@ export const useMessageStore = defineStore('message', () => {
     streamingMap.value = {}
     streamingTokenCount.value = 0
     pendingReplacementTargets.value = []
+    quoteDraft.value = null
   }
 
   watch(messages, val => LocalStore.saveMessages(val), { deep: true })
@@ -459,6 +466,7 @@ export const useMessageStore = defineStore('message', () => {
     appendStreamingContent, setFileDownloadStatus, updateSendMessage,
     scrollBottomTrigger, triggerScrollBottom,
     incomingMsgTrigger, triggerIncoming,
+    quoteDraft, setQuoteDraft, clearQuoteDraft,
     reset,
   }
 })

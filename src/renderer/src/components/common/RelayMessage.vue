@@ -64,6 +64,8 @@ function showConfirmDialog(targetWxid: string) {
   if (!msg) return
   const mc = MessageConfig.convert2MessageContent(msg.from, msg.content)
   if (!mc) return
+  // 转发时不带引用（同微信）：引用的上下文在别的会话里没有意义
+  if ('quote' in mc) (mc as any).quote = null
 
   pendingTarget.value = targetWxid
   pendingIsGroup.value = groupInfoList.value.some(g => g.target === targetWxid)

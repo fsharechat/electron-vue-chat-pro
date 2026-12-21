@@ -6,6 +6,13 @@ export interface ChangelogEntry {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: '1.8.7',
+    date: '2026-12-21',
+    items: [
+      '支持引用消息：右键消息选「引用」，回复的文字下方显示被引用的内容，点击引用可查看完整内容；图片、语音、文件等消息也能被引用，显示为类型摘要',
+    ]
+  },
+  {
     version: '1.8.6',
     date: '2026-12-19',
     items: [

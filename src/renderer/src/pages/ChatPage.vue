@@ -21,6 +21,7 @@ import LocalStore from '@/websocket/store/localstore'
 import RecallMessageNotification from '@/websocket/message/notification/recallMessageNotification'
 import MessageContentType from '@/websocket/message/messageContentType'
 import { useFileDrop } from '@/composables/useFileDrop'
+import { buildQuote, canQuote } from '@/websocket/message/quote'
 
 const uiStore = useUIStore()
 const msgStore = useMessageStore()
@@ -55,6 +56,7 @@ const contextMenuOptions = computed(() => {
     ? voiceMenuOption(contextMessage.value, transcriptStore.entries[contextMessage.value.messageUid])
     : null
   if (voiceOpt) base.unshift(voiceOpt)
+  if (canQuote(contextMessage.value)) base.unshift({ label: '引用', key: 'quote' })
   if (isMedia) base.push({ label: '下载', key: 'download' })
   base.push({ label: '撤回消息', key: 'recall' })
   base.push({ label: '删除', key: 'delete' })
@@ -78,6 +80,14 @@ async function onContextMenuSelect(key: string) {
   }
   if (key === 'hide-transcript') {
     transcriptStore.hide(msg.messageUid)
+    return
+  }
+  if (key === 'quote') {
+    const quote = buildQuote(msg, webSocketClient.getDisplayName(msg.from) || msg.from)
+    if (quote) {
+      msgStore.setQuoteDraft(convStore.selectTarget, quote)
+      messageInputRef.value?.focus()
+    }
     return
   }
   if (key === 'recall') {

@@ -21,6 +21,7 @@ import Utils from '@/websocket/utils/utils'
 import FscMessage from '@/websocket/message/FscMessage'
 import webSocketClient from '@/websocket/websocketcli'
 import { callRecordText } from '@/webrtc/callRecordText'
+import { parseQuote } from '@/websocket/message/quote'
 
 const props = defineProps<{
   message: ProtoMessage
@@ -124,9 +125,24 @@ const voipText = computed(() => {
   } catch { return '[语音通话]' }
 })
 
+// 文本消息带的引用（见 quote.ts），显示在气泡下方
+const quote = computed(() => (props.message.content.type === 1 ? parseQuote(props.message.content.content) : null))
+
+// 点击引用块弹出的完整内容：原消息还在本地且是文本时显示全文（摘要最多 100 字），否则显示摘要。
+// 只在弹出时才求值（popover 内容懒渲染）
+const quoteFullText = computed(() => {
+  const q = quote.value
+  if (!q) return ''
+  const orig = (msgStore.currentMessages as any[]).find((m) => String(m.messageUid) === q.messageUid)
+  const type = orig?.content?.type
+  if ((type === 1 || type === 9) && orig.content.searchableContent) return orig.content.searchableContent
+  return q.digest
+})
+
 const textContent = computed(() => {
   if ((props.message as any).streaming) return props.message.content.searchableContent ?? ''
-  return props.message.content.searchableContent ?? props.message.content.content ?? ''
+  // content 存的是引用 JSON 时不能拿来兜底显示
+  return props.message.content.searchableContent ?? (quote.value ? '' : props.message.content.content) ?? ''
 })
 
 const thumbnailSrc = computed(() => {
@@ -437,6 +453,19 @@ async function downloadFile() {
           <button v-if="voice.showPill" class="voice-pill" @click.stop="transcribe">转文字</button>
         </div>
       </div>
+      <n-popover
+        v-if="quote"
+        trigger="click"
+        :placement="isSelf ? 'left' : 'right'"
+        :style="{ maxWidth: '360px' }"
+      >
+        <template #trigger>
+          <div class="quote-block" :class="{ self: isSelf }">
+            {{ quote.userDisplayName }}: {{ quote.digest }}
+          </div>
+        </template>
+        <div class="quote-popover-text">{{ quoteFullText }}</div>
+      </n-popover>
       <div v-if="isAudio && voice.block !== 'none'" class="voice-transcript" :class="{ self: isSelf }">
         <span v-if="voice.block === 'loading'" class="vt-muted">转文字中…</span>
         <span v-else-if="voice.block === 'error'" class="vt-error" @click.stop="transcriptStore.request(message.messageUid)">转文字失败，点击重试</span>
@@ -698,6 +727,36 @@ async function downloadFile() {
 .bubble-other .dl-fill { stroke: var(--text-secondary); }
 .bubble-other .audio-icon { color: var(--text-secondary); }
 .bubble-other .unknown-msg { color: var(--text-muted); font-style: italic; }
+
+/* 引用块：气泡下方，灰色竖线 + 最多两行 */
+.quote-block {
+  margin-top: 6px;
+  padding: 2px 0 2px 8px;
+  max-width: 100%;
+  border-left: 2px solid var(--border);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  word-break: break-word;
+  white-space: pre-wrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  align-self: flex-start;
+  cursor: pointer;
+}
+.quote-block:hover { color: var(--text-secondary); }
+.quote-block.self { align-self: flex-end; }
+.quote-popover-text {
+  font-size: 13.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 320px;
+  overflow-y: auto;
+  user-select: text;
+}
 
 /* Location / Unknown */
 .voip-msg { display: flex; align-items: center; gap: 8px; min-width: 120px; padding: 2px 0; }
