@@ -6,6 +6,14 @@ export interface ChangelogEntry {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: '1.8.8',
+    date: '2026-12-21',
+    items: [
+      '引用图片、视频等消息时显示原消息：图片、视频在引用块里显示缩略图，点击引用直接看大图、播放视频或语音，文件可下载，位置可查看地图',
+      '视频消息在聊天列表里显示封面和时长，点击在弹出的窗口里播放',
+    ]
+  },
+  {
     version: '1.8.7',
     date: '2026-12-21',
     items: [

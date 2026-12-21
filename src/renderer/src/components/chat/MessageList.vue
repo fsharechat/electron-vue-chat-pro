@@ -99,7 +99,14 @@ function openViewer(msg: any) {
     }))
     .filter((i) => i.src)
   const index = list.findIndex((i) => i.id === msg.messageId)
-  if (index >= 0) viewer.value = { list, index }
+  if (index >= 0) {
+    viewer.value = { list, index }
+    return
+  }
+  // 不在已加载列表里的图片（引用块里从服务端补拉的原消息）：单独预览这一张
+  const src = (msg.content?.remoteMediaUrl as string) ||
+    (msg.content?.binaryContent ? `data:image/png;base64,${msg.content.binaryContent}` : '')
+  if (src) viewer.value = { list: [{ id: msg.messageId as string, src }], index: 0 }
 }
 
 watch(scrollBottomTrigger, () => scrollToBottom())

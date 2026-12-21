@@ -15,6 +15,8 @@ import { voiceView } from '@/utils/voiceTranscript'
 import MarkdownText from './MarkdownText.vue'
 import UserAvatar from '@/components/common/UserAvatar.vue'
 import LocationMessage from './LocationMessage.vue'
+import QuoteBlock from './QuoteBlock.vue'
+import VideoPlayerDialog from './VideoPlayerDialog.vue'
 import MessageConfig from '@/websocket/message/messageConfig'
 import TimeUtils from '@/websocket/utils/timeUtils'
 import Utils from '@/websocket/utils/utils'
@@ -106,7 +108,20 @@ const videoDurationText = computed(() => {
   const d = videoDuration.value
   return `${Math.floor(d / 60)}:${String(d % 60).padStart(2, '0')}`
 })
-const videoPlaying = ref(false)
+const videoDialogShow = ref(false)
+// 封面按缩略图比例缩放（最长边 220）；没有缩略图时用固定的 16:9 黑底
+const videoBox = ref<{ w: number; h: number } | null>(null)
+const videoBoxStyle = computed(() => {
+  const box = videoBox.value ?? { w: 220, h: 124 }
+  return { width: `${box.w}px`, height: `${box.h}px` }
+})
+function onVideoCoverLoad(e: Event) {
+  const img = e.target as HTMLImageElement
+  if (img.naturalWidth) videoBox.value = fitImageBox(img.naturalWidth, img.naturalHeight, 220)
+}
+function openVideo() {
+  if (props.message.content.remoteMediaUrl) videoDialogShow.value = true
+}
 
 const voipText = computed(() => {
   if (!isVoip.value) return ''
@@ -127,17 +142,6 @@ const voipText = computed(() => {
 
 // 文本消息带的引用（见 quote.ts），显示在气泡下方
 const quote = computed(() => (props.message.content.type === 1 ? parseQuote(props.message.content.content) : null))
-
-// 点击引用块弹出的完整内容：原消息还在本地且是文本时显示全文（摘要最多 100 字），否则显示摘要。
-// 只在弹出时才求值（popover 内容懒渲染）
-const quoteFullText = computed(() => {
-  const q = quote.value
-  if (!q) return ''
-  const orig = (msgStore.currentMessages as any[]).find((m) => String(m.messageUid) === q.messageUid)
-  const type = orig?.content?.type
-  if ((type === 1 || type === 9) && orig.content.searchableContent) return orig.content.searchableContent
-  return q.digest
-})
 
 const textContent = computed(() => {
   if ((props.message as any).streaming) return props.message.content.searchableContent ?? ''
@@ -424,14 +428,17 @@ async function downloadFile() {
               <span v-else class="dl-arrow">↓</span>
             </span>
           </div>
-          <div v-else-if="isVideo" class="video-wrap">
-            <video
-              :src="message.content.remoteMediaUrl"
-              :poster="thumbnailSrc" controls width="250" style="border-radius:4px;max-height:330px"
-              @play="videoPlaying = true" @pause="videoPlaying = false" @ended="videoPlaying = false"
-            ></video>
-            <!-- 右上角：底部是原生播放控制条 -->
-            <span v-if="videoDuration > 0 && !videoPlaying" class="video-duration">{{ videoDurationText }}</span>
+          <!-- 视频：列表里只显示封面 + 播放图标 + 时长，点击在居中的播放窗口里播放 -->
+          <div
+            v-else-if="isVideo"
+            class="video-wrap"
+            :class="{ playable: !!message.content.remoteMediaUrl }"
+            :style="videoBoxStyle"
+            @click.stop="openVideo"
+          >
+            <img v-if="thumbnailSrc" :src="thumbnailSrc" alt="" class="video-cover" @load="onVideoCoverLoad" />
+            <span class="video-play">▶</span>
+            <span v-if="videoDuration > 0" class="video-duration">{{ videoDurationText }}</span>
           </div>
           <LocationMessage
             v-else-if="isLocation && locationData"
@@ -453,22 +460,13 @@ async function downloadFile() {
           <button v-if="voice.showPill" class="voice-pill" @click.stop="transcribe">转文字</button>
         </div>
       </div>
-      <n-popover
-        v-if="quote"
-        trigger="click"
-        :placement="isSelf ? 'left' : 'right'"
-        :style="{ maxWidth: '360px' }"
-      >
-        <template #trigger>
-          <div class="quote-block" :class="{ self: isSelf }">
-            {{ quote.userDisplayName }}: {{ quote.digest }}
-          </div>
-        </template>
-        <!-- 与消息气泡同样按 Markdown 渲染 -->
-        <div class="quote-popover-text">
-          <MarkdownText :content="quoteFullText" :emojis="emojis" />
-        </div>
-      </n-popover>
+      <VideoPlayerDialog
+        v-if="isVideo"
+        v-model:show="videoDialogShow"
+        :src="message.content.remoteMediaUrl ?? ''"
+        :poster="thumbnailSrc"
+      />
+      <QuoteBlock v-if="quote" :quote="quote" :is-self="isSelf" :emojis="emojis" @image-click="emit('image-click', $event)" />
       <div v-if="isAudio && voice.block !== 'none'" class="voice-transcript" :class="{ self: isSelf }">
         <span v-if="voice.block === 'loading'" class="vt-muted">转文字中…</span>
         <span v-else-if="voice.block === 'error'" class="vt-error" @click.stop="transcriptStore.request(message.messageUid)">转文字失败，点击重试</span>
@@ -482,12 +480,34 @@ async function downloadFile() {
 <style scoped>
 .video-wrap {
   position: relative;
-  display: inline-block;
+  display: block;
   line-height: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #000;
+}
+.video-wrap.playable { cursor: pointer; }
+.video-cover { width: 100%; height: 100%; object-fit: cover; display: block; }
+.video-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  color: #fff;
+  font-size: 15px;
+  line-height: 36px;
+  text-align: center;
+  text-indent: 3px;
+  pointer-events: none;
 }
 .video-duration {
   position: absolute;
-  top: 6px;
+  bottom: 6px;
   right: 6px;
   padding: 2px 6px;
   border-radius: 4px;
@@ -730,35 +750,6 @@ async function downloadFile() {
 .bubble-other .dl-fill { stroke: var(--text-secondary); }
 .bubble-other .audio-icon { color: var(--text-secondary); }
 .bubble-other .unknown-msg { color: var(--text-muted); font-style: italic; }
-
-/* 引用块：气泡下方，灰色竖线 + 最多两行 */
-.quote-block {
-  margin-top: 6px;
-  padding: 2px 0 2px 8px;
-  max-width: 100%;
-  border-left: 2px solid var(--border);
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--text-muted);
-  word-break: break-word;
-  white-space: pre-wrap;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  align-self: flex-start;
-  cursor: pointer;
-}
-.quote-block:hover { color: var(--text-secondary); }
-.quote-block.self { align-self: flex-end; }
-.quote-popover-text {
-  font-size: 13.5px;
-  line-height: 1.6;
-  word-break: break-word;
-  max-height: 320px;
-  overflow-y: auto;
-  user-select: text;
-}
 
 /* Location / Unknown */
 .voip-msg { display: flex; align-items: center; gap: 8px; min-width: 120px; padding: 2px 0; }
