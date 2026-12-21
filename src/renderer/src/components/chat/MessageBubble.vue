@@ -464,7 +464,10 @@ async function downloadFile() {
             {{ quote.userDisplayName }}: {{ quote.digest }}
           </div>
         </template>
-        <div class="quote-popover-text">{{ quoteFullText }}</div>
+        <!-- 与消息气泡同样按 Markdown 渲染 -->
+        <div class="quote-popover-text">
+          <MarkdownText :content="quoteFullText" :emojis="emojis" />
+        </div>
       </n-popover>
       <div v-if="isAudio && voice.block !== 'none'" class="voice-transcript" :class="{ self: isSelf }">
         <span v-if="voice.block === 'loading'" class="vt-muted">转文字中…</span>
@@ -751,7 +754,6 @@ async function downloadFile() {
 .quote-popover-text {
   font-size: 13.5px;
   line-height: 1.6;
-  white-space: pre-wrap;
   word-break: break-word;
   max-height: 320px;
   overflow-y: auto;
