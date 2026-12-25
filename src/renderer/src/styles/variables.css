@@ -11,6 +11,8 @@
   --bg-float:      #26263e;
   /* 侧边栏图标栏：整窗最左一列，需比会话列表更「沉」一层 */
   --bg-sidebar:    #11111e;
+  /* 毛玻璃之上的着色层（仅 macOS） */
+  --bg-glass: rgba(17, 17, 30, 0.35);
   /* Legacy aliases (keep for compat) */
   --bg-primary:    #0c0c16;
   --bg-secondary:  #11111e;
@@ -88,6 +90,7 @@
   --bg-elevated:   #eaeaf5;
   --bg-float:      #e0e0ee;
   --bg-sidebar:    #eaeaf5;
+  --bg-glass: rgba(234, 234, 245, 0.35);
   --bg-primary:    #f7f7fc;
   --bg-secondary:  #ffffff;
   --bg-tertiary:   #f2f2fa;

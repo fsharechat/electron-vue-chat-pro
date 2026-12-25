@@ -1,6 +1,6 @@
 import {
   app, BrowserWindow, ipcMain, Tray, Menu,
-  nativeImage, globalShortcut, systemPreferences,
+  nativeImage, nativeTheme, globalShortcut, systemPreferences,
   desktopCapturer, clipboard, dialog, net, screen, shell
 } from 'electron'
 import { join } from 'path'
@@ -32,8 +32,19 @@ function getResourcePath(...paths: string[]): string {
 function createWindow(): void {
   mainWindow = new BrowserWindow({
     ...WIN_SIZE_LOGIN,
-    frame: false,
-    transparent: true,
+    // macOS：窗口底层用系统毛玻璃，由渲染层决定哪些区域透出（侧边栏和登录页）。
+    // 不能再叠加 transparent:true，否则会丢掉系统圆角和阴影。
+    // visualEffectState 固定 active，失焦时毛玻璃不褪成纯色。
+    // 窗口按钮用系统红绿灯，悬浮在 64px 宽的侧边栏顶部；其他平台用 AppTitleBar 里的自绘按钮。
+    ...(process.platform === 'darwin'
+      ? {
+          titleBarStyle: 'hidden' as const,
+          trafficLightPosition: { x: 5, y: 12 },
+          vibrancy: 'under-window' as const,
+          visualEffectState: 'active' as const,
+          backgroundColor: '#00000000'
+        }
+      : { frame: false, transparent: true }),
     show: false,
     resizable: false,
     autoHideMenuBar: true,
@@ -100,13 +111,25 @@ function createWindow(): void {
   mainWindow.on('blur', () => mainWindow?.webContents.send('win-focus-change', false))
 
   mainWindow.on('close', (e) => {
-    if (logined && !forceQuit) {
+    // macOS 登录页也有关闭按钮，同样只隐藏，点 Dock 图标可恢复
+    if ((logined || process.platform === 'darwin') && !forceQuit) {
       e.preventDefault()
-      mainWindow!.hide()
+      // 全屏状态直接 hide 会留下一个黑屏空间，先退出全屏
+      runAfterLeaveFullScreen(() => mainWindow?.hide())
     } else {
       mainWindow = null
     }
   })
+}
+
+/** 全屏时先退出全屏再执行，否则立即执行 */
+function runAfterLeaveFullScreen(fn: () => void): void {
+  if (!mainWindow?.isFullScreen()) {
+    fn()
+    return
+  }
+  mainWindow.once('leave-full-screen', fn)
+  mainWindow.setFullScreen(false)
 }
 
 function showMainWindow(): void {
@@ -181,12 +204,17 @@ function registerIPC(): void {
     logined = isLogged
     const size = isLogged ? WIN_SIZE_MAIN : WIN_SIZE_LOGIN
     // 尺寸有变化时才 resize + center，避免重复 IPC 调用导致窗口抖动
-    const [currentW, currentH] = mainWindow?.getSize() ?? [0, 0]
-    if (currentW !== size.width || currentH !== size.height) {
-      mainWindow?.setSize(size.width, size.height)
-      mainWindow?.center()
+    const applySize = (): void => {
+      const [currentW, currentH] = mainWindow?.getSize() ?? [0, 0]
+      if (currentW !== size.width || currentH !== size.height) {
+        mainWindow?.setSize(size.width, size.height)
+        mainWindow?.center()
+      }
+      mainWindow?.setResizable(isLogged)
     }
-    mainWindow?.setResizable(isLogged)
+    // 全屏时退出登录，要先退出全屏才能缩回登录窗口
+    if (isLogged) applySize()
+    else runAfterLeaveFullScreen(applySize)
     mainWindow?.webContents.send('isLogged', isLogged)
     if (isLogged && !tray) createTray()
     if (!isLogged && tray) destroyTray()
@@ -195,6 +223,11 @@ function registerIPC(): void {
       mainWindow.show()
       mainWindow.focus()
     }
+  })
+
+  // 毛玻璃的明暗由 nativeTheme 决定，需跟随应用内主题而不是只看系统外观
+  ipcMain.on('set-theme-source', (_, mode: 'system' | 'light' | 'dark') => {
+    nativeTheme.themeSource = mode
   })
 
   ipcMain.on('hasFlashTray', (_, flash: boolean) => {

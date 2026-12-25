@@ -11,6 +11,11 @@ installConsoleTimestamp()
 
 const isOverlay = new URLSearchParams(window.location.search).has('overlay')
 
+// 仅 macOS 主窗口开启了毛玻璃（见 src/main/index.ts），其他平台保持纯色
+if (!isOverlay && window.electronAPI?.platform === 'darwin') {
+  document.documentElement.setAttribute('data-vibrancy', '')
+}
+
 const app = createApp(App)
 app.use(createPinia())
 if (!isOverlay) app.use(router)

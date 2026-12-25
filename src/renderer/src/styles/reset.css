@@ -8,6 +8,17 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+/* 毛玻璃窗口：根背景透明，不透明底色由各内容区自己铺 */
+[data-vibrancy] body { background: transparent; }
+/* macOS 顶部拖拽带（AppLayout .drag-strip）会吞掉鼠标事件且无视 z-index：
+   可能出现在窗口顶部的控件和弹层都要在此排除，新增全屏弹层时记得补上 */
+[data-vibrancy] :is(
+  button, input, textarea, video, [contenteditable="true"],
+  .overlay, .create-group-overlay, .map-overlay, .iv-mask,
+  .video-modal, .voice-modal, .gvc-modal,
+  .group-info-panel, .profile-card, .personal-card, .add-tip, .saved-group-item,
+  .n-modal-container, .n-image-preview-container, .v-binder-follower-content
+) { -webkit-app-region: no-drag; }
 a { color: inherit; text-decoration: none; }
 img { max-width: 100%; display: block; }
 ul { list-style: none; }

@@ -1,6 +1,11 @@
 import { contextBridge, ipcRenderer } from 'electron'
 
 contextBridge.exposeInMainWorld('electronAPI', {
+  platform: process.platform,
+
+  setThemeSource: (mode: 'system' | 'light' | 'dark'): void =>
+    ipcRenderer.send('set-theme-source', mode),
+
   windowControl: (action: 'minimize' | 'maximize' | 'close'): void =>
     ipcRenderer.send('window-control', action),
 

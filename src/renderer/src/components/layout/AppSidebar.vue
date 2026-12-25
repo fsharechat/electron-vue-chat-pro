@@ -171,6 +171,14 @@ function loginOut() {
   -webkit-app-region: drag;
 }
 
+/* macOS 毛玻璃：底色半透明；桌面颜色不可控，图标提一档对比度 */
+:global([data-vibrancy] .app-layout > .sidebar) {
+  background: var(--bg-glass);
+  /* 顶部给系统红绿灯让位 */
+  padding-top: 42px;
+}
+:global([data-vibrancy] .sidebar :is(.nav-btn, .footer-btn)) { --text-muted: var(--text-secondary); }
+
 /* 拖拽区会吞掉鼠标事件，所有可交互元素必须显式排除；
    .nav-add / .personal-card 是弹层容器，子元素继承 no-drag */
 .avatar-wrap,

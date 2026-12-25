@@ -16,6 +16,9 @@ const uiStore = useUIStore()
 const groupCallStore = useGroupCallStore()
 const message = useMessage()
 
+// macOS 用系统红绿灯，不要标题栏，改由顶部隐形拖拽带负责拖动窗口
+const isMac = window.electronAPI?.platform === 'darwin'
+
 function onVisibility() { uiStore.visibilityChange(document.visibilityState) }
 
 let offWindowFocusChange: (() => void) | undefined
@@ -38,9 +41,11 @@ onUnmounted(() => {
 
 <template>
   <div class="app-layout">
+    <!-- 必须排在最前：拖拽区按 DOM 顺序叠加计算，后面的 no-drag 元素才能从中挖掉 -->
+    <div v-if="isMac" class="drag-strip" />
     <AppSidebar class="sidebar" />
     <div class="app-content">
-      <AppTitleBar class="title-bar-row" />
+      <AppTitleBar v-if="!isMac" class="title-bar-row" />
       <div class="main">
         <router-view />
       </div>
@@ -52,6 +57,15 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+/* 高度不超过各页头部（最矮的会话列表头 54px），只做拖拽不参与点击 */
+.drag-strip {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 48px;
+  pointer-events: none;
+  -webkit-app-region: drag;
+}
+
 /* 侧边栏独占整窗左侧一列，标题栏只覆盖右侧内容区 */
 .app-layout {
   display: flex;
@@ -61,8 +75,10 @@ onUnmounted(() => {
   background: var(--bg-base);
   overflow: hidden;
 }
+:global([data-vibrancy] .app-layout) { background: transparent; }
 
 .app-content {
+  background: var(--bg-base);
   display: flex;
   flex-direction: column;
   flex: 1;

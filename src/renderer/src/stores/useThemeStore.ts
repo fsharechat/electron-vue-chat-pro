@@ -22,6 +22,8 @@ export const useThemeStore = defineStore('theme', () => {
     : null
 
   function apply() {
+    // 切到 system 时 media 可能还是旧值，主进程更新 nativeTheme 后会触发 change 再 apply 一次
+    window.electronAPI?.setThemeSource?.(mode.value)
     isDark.value = mode.value === 'system' ? (media?.matches ?? true) : mode.value === 'dark'
     document.documentElement.setAttribute('data-theme', isDark.value ? 'dark' : 'light')
   }

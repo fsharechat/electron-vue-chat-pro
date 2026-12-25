@@ -6,6 +6,14 @@ export interface ChangelogEntry {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: '1.8.9',
+    date: '2026-12-25',
+    items: [
+      'macOS 版侧边栏和登录页改为毛玻璃半透明效果，透出桌面背景，明暗跟随应用主题',
+      'macOS 版改用系统的关闭、最小化、全屏按钮，移到窗口左上角，并去掉顶部标题栏',
+    ]
+  },
+  {
     version: '1.8.8',
     date: '2026-12-21',
     items: [

@@ -13,6 +13,8 @@ declare module '*.vue' {
 }
 
 interface ElectronAPI {
+  platform: string
+  setThemeSource(mode: 'system' | 'light' | 'dark'): void
   windowControl(action: 'minimize' | 'maximize' | 'close'): void
   setLoggedIn(isLogged: boolean): void
   onIsLogged(cb: (v: boolean) => void): () => void

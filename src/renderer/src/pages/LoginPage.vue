@@ -120,6 +120,12 @@ function onEnter(e: KeyboardEvent) {
   user-select: none;
 }
 
+/* macOS 毛玻璃：整页透出，次要文字提一档对比度 */
+:global([data-vibrancy] .login-page) {
+  --text-muted: var(--text-secondary);
+  background: var(--bg-glass);
+}
+
 .login-card {
   width: 100%;
   padding: 40px 28px 32px;

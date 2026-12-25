@@ -86,6 +86,12 @@ src/renderer/src/
 - `--bg-overlay`：次级背景（标题栏、弹层）
 - `--bg-elevated`：悬浮/hover 状态背景
 
+## macOS 窗口外观
+
+- 主窗口用系统毛玻璃（`vibrancy`）+ 系统红绿灯，`<html>` 带 `data-vibrancy` 属性；侧边栏和登录页用 `--bg-glass` 透出，其余区域自己铺不透明底色
+- macOS 不渲染 `AppTitleBar`，由 `AppLayout` 的 `.drag-strip`（顶部 48px）拖动窗口。拖拽区会吞掉点击且无视 z-index，新增会出现在窗口顶部的弹层或可点击元素时，要加进 `styles/reset.css` 的 no-drag 列表
+- Windows / Linux 仍是纯色背景 + `AppTitleBar` 自绘按钮
+
 ## 资源路径
 
 `src/main/index.ts` 中的 `getResourcePath()` 统一处理开发与生产路径差异：
