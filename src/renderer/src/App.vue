@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { darkTheme } from 'naive-ui'
+import { darkTheme, type GlobalThemeOverrides } from 'naive-ui'
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { useThemeStore } from '@/stores/useThemeStore'
 import { useUIStore } from '@/stores/useUIStore'
@@ -28,6 +28,19 @@ function onScreenshotCancel() {
 const themeStore = isOverlay ? null : useThemeStore()
 const uiStore = isOverlay ? null : useUIStore()
 const theme = isOverlay ? null : computed(() => themeStore!.isDark ? darkTheme : null)
+
+// 弹层外观与自写弹层共用 --popup-* 变量（见 styles/popup.css）
+const themeOverrides: GlobalThemeOverrides = {
+  common: {
+    primaryColor: '#5865f2', primaryColorHover: '#4752c4', primaryColorPressed: '#3b44af',
+    boxShadow2: 'var(--popup-shadow)',
+    boxShadow3: 'var(--popup-shadow)',
+  },
+  Dialog: { color: 'var(--popup-bg)', borderRadius: '10px' },
+  Popover: { color: 'var(--popup-bg)', borderRadius: '8px' },
+  Dropdown: { color: 'var(--popup-bg)', borderRadius: '8px', optionColorHover: 'var(--popup-hover)' },
+  Message: { color: 'var(--popup-bg)', colorInfo: 'var(--popup-bg)', colorSuccess: 'var(--popup-bg)', colorWarning: 'var(--popup-bg)', colorError: 'var(--popup-bg)', colorLoading: 'var(--popup-bg)' },
+}
 
 let unsubKbd: (() => void) | null = null
 let unsubScreenshotResult: (() => void) | null = null
@@ -93,7 +106,7 @@ onUnmounted(() => {
 
   <!-- 主窗口模式：完整应用 -->
   <template v-else>
-    <n-config-provider :theme="theme" :theme-overrides="{ common: { primaryColor: '#5865f2', primaryColorHover: '#4752c4', primaryColorPressed: '#3b44af' } }">
+    <n-config-provider :theme="theme" :theme-overrides="themeOverrides">
       <n-message-provider>
         <n-dialog-provider>
           <router-view />

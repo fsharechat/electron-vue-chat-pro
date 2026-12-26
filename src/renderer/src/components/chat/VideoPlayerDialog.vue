@@ -35,7 +35,7 @@ function onVideoMounted(el: unknown) {
 </template>
 
 <style scoped>
-.video-dialog { position: relative; }
+.video-dialog { position: relative; border-radius: 6px; }
 .video-dialog-player {
   display: block;
   max-width: 80vw;

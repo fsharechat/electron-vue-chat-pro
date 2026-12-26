@@ -22,4 +22,13 @@ html[data-vibrancy] :is(
 }
 html[data-vibrancy] :is(.chat-empty, .message-input) { --text-muted: var(--text-secondary); }
 /* 输入区内含不透明弹层（表情、截图菜单），只改具体控件 */
-html[data-vibrancy] .message-input :is(.quote-bar, .tool-btn, .send-btn) { --bg-elevated: var(--bg-glass-fill); }
+html[data-vibrancy] .message-input :is(.quote-bar, .tool-btn, .send-btn, .pending-file) { --bg-elevated: var(--bg-glass-fill); }
+
+/* 浅色下会话置顶 / hover 用淡深色而不是白色填充：白块与底色反差大，相邻置顶项的 2px 间隔会像一条深线 */
+html[data-vibrancy][data-theme="light"] .conv-item:is(.pinned, :hover):not(.active) { background: rgba(24, 24, 42, 0.05); }
+html[data-vibrancy][data-theme="light"] .conv-item.pinned:hover:not(.active) { background: rgba(24, 24, 42, 0.08); }
+html[data-vibrancy][data-theme="light"] .conv-item.active { background: var(--accent-glass); }
+
+/* 常驻的循环动画会让整窗每帧重绘，系统随之逐帧重新合成毛玻璃，空闲时 GPU / WindowServer 占用很高。
+   在线状态点改为静态；毛玻璃窗口里不要再加常驻的 infinite 动画 */
+html[data-vibrancy] .status-dot::after { animation: none; opacity: 0; }

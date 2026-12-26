@@ -142,7 +142,7 @@ onUnmounted(() => {
   border-radius: 10px;
   overflow: hidden;
   box-shadow: 0 16px 48px rgba(0,0,0,0.4);
-  background: #fff;
+  background: var(--bg-surface);
 }
 
 .map-header {
@@ -150,14 +150,14 @@ onUnmounted(() => {
   align-items: center;
   gap: 6px;
   padding: 12px 16px;
-  background: #fff;
-  border-bottom: 1px solid #eee;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
 }
 .map-title {
   flex: 1;
   font-size: 14px;
   font-weight: 500;
-  color: #333;
+  color: var(--text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -167,14 +167,14 @@ onUnmounted(() => {
   height: 28px;
   border: none;
   background: transparent;
-  color: #999;
+  color: var(--text-muted);
   cursor: pointer;
   border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.map-close:hover { background: #f5f5f5; color: #333; }
+.map-close:hover { background: var(--bg-elevated); color: var(--text-primary); }
 
 .map-container {
   width: 100%;

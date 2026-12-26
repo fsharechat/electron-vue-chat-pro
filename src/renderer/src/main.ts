@@ -6,6 +6,7 @@ import router from './router'
 import './styles/variables.css'
 import './styles/reset.css'
 import './styles/vibrancy.css'
+import './styles/popup.css'
 import { installConsoleTimestamp } from './websocket/utils/logger'
 
 installConsoleTimestamp()

@@ -8,6 +8,12 @@
     <title>飞享</title>
   </head>
   <body>
+    <!-- 弹层毛玻璃用（styles/popup.css）：把模糊后的背景补成不透明，否则窗口透明，清晰的原文字会从模糊层下面透出来 -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <filter id="popup-backdrop" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feComponentTransfer><feFuncA type="linear" slope="50" intercept="0" /></feComponentTransfer>
+      </filter>
+    </svg>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

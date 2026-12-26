@@ -331,8 +331,15 @@ function saveGroupName(e: FocusEvent) {
   text-align: center;
 }
 .action-text {
+  display: block;
+  padding: 6px 0;
+  border-radius: var(--radius-md);
   font-size: 13px; cursor: pointer;
+  transition: background var(--dur-normal);
 }
+/* 跟随文字颜色：退出为主题色，解散为红色 */
+.action-text:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
+.action-text:active { background: color-mix(in srgb, currentColor 26%, transparent); }
 .action-text.quit { color: var(--accent); }
 .action-text.dismiss { color: var(--danger); }
 </style>

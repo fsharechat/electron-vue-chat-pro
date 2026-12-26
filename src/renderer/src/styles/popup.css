@@ -1,0 +1,82 @@
+/* 所有弹层的统一外观，变量见 variables.css 的 --popup-*。
+   新增弹层时把根类名加到这里；Naive UI 的弹窗 / 菜单 / 气泡 / 提示由 App.vue 的 themeOverrides 引用同一组变量。
+   带 html[data-theme] 前缀，优先级高于组件 scoped 样式，与加载顺序无关。 */
+html[data-theme] :is(
+  .create-group-dialog, .overlay > .dialog, .confirm-dialog, .map-dialog,
+  .add-tip, .personal-card, .profile-card,
+  .at-menu, .screenshot-menu, .group-info-panel
+) {
+  background: var(--popup-bg);
+  border-color: transparent;
+  box-shadow: var(--popup-shadow);
+}
+
+/* 弹层内部的底色、描边、文字都换成弹层这一档 */
+html[data-theme] :is(
+  .create-group-dialog, .overlay > .dialog, .confirm-dialog, .map-dialog,
+  .add-tip, .personal-card, .profile-card,
+  .at-menu, .screenshot-menu, .group-info-panel,
+  .n-dialog, .n-popover
+) {
+  --bg-surface: var(--popup-bg);
+  --bg-elevated: var(--popup-fill);
+  --bg-overlay: var(--popup-fill);
+  --bg-tertiary: var(--popup-fill);
+  --bg-float: var(--popup-fill);
+  --text-secondary: var(--popup-text-secondary);
+  --text-muted: var(--popup-text-muted);
+  --border: var(--popup-line);
+  --border-strong: var(--popup-line-strong);
+}
+
+/* 表情面板的底色由外层 n-popover 提供 */
+html[data-theme] .n-popover .emoji-picker { background: transparent; }
+
+/* 通话窗口自带深色画面，只统一外圈 */
+html[data-theme] :is(.video-modal, .voice-modal, .gvc-modal) { box-shadow: var(--popup-shadow); }
+
+/* macOS：弹层也是毛玻璃。半透明底色 + 身后界面的模糊。
+   #popup-backdrop（index.html）把模糊层补成不透明，挡住清晰的原内容，不能去掉。
+   backdrop-filter 会成为 fixed 子元素的定位基准，弹层里再放全屏弹层时要 Teleport 出去。
+   通话窗口是视频画面，保持不透明 */
+html[data-vibrancy][data-theme] {
+  --popup-bg: var(--popup-glass);
+  --popup-fill: var(--bg-glass-fill);
+}
+html[data-vibrancy][data-theme] :is(
+  .create-group-dialog, .overlay > .dialog, .confirm-dialog, .map-dialog,
+  .add-tip, .personal-card, .profile-card,
+  .at-menu, .screenshot-menu, .group-info-panel,
+  .n-dialog, .n-popover, .n-dropdown-menu, .n-message
+) {
+  backdrop-filter: blur(32px) saturate(1.4) url(#popup-backdrop);
+  /* 内部分栏不再重复铺底，避免叠加变实 */
+  --bg-surface: transparent;
+}
+
+/* 带遮罩的对话框：身后被遮罩压暗，先提亮再上色，否则浅色主题下整块发灰 */
+html[data-vibrancy][data-theme] :is(
+  .create-group-dialog, .overlay > .dialog, .confirm-dialog, .map-dialog, .n-dialog
+) {
+  background: var(--popup-glass-modal);
+  backdrop-filter: blur(32px) saturate(1.4) url(#popup-backdrop) brightness(var(--popup-lift));
+}
+html[data-vibrancy][data-theme="light"] { --popup-text-muted: #64648a; }
+
+/* 弹层里的列表项 / 图标按钮 hover：用主题色，浅色填充叠在弹层上看不出来 */
+html[data-theme] :is(
+  .add-item, .screenshot-menu-item, .emoji-item, .relay-item, .at-item,
+  .create-group-dialog .friend-row:not(.disabled), .create-group-dialog .del-btn,
+  .group-info-panel .action-icon, .overlay .close-btn, .map-close
+):hover,
+html[data-theme] .at-item.active { background: var(--popup-hover); }
+
+/* 弹层里的按钮：常态底色与原 hover 色都落到 --popup-fill 上会看不出变化，统一用主题色 */
+html[data-theme] :is(
+  .create-group-dialog .cancel-btn, .confirm-dialog .action-btn.cancel, .quote-file-open
+):hover {
+  background: var(--popup-hover);
+  border-color: var(--border-accent);
+  color: var(--text-primary);
+}
+html[data-theme] .create-group-dialog .confirm-btn:hover:not(.disabled) { background: var(--accent); color: #fff; }

@@ -88,7 +88,7 @@ src/renderer/src/
 
 ## macOS 窗口外观
 
-- 主窗口用系统毛玻璃（`vibrancy`）+ 系统红绿灯，`<html>` 带 `data-vibrancy` 属性；整个主界面和登录页用 `--bg-glass` 透出，各内容区透明、抬升元素用 `--bg-glass-fill`，规则集中在 `styles/vibrancy.css`；弹层保持不透明
+- 主窗口用系统毛玻璃（`vibrancy`）+ 系统红绿灯，`<html>` 带 `data-vibrancy` 属性；整个主界面和登录页用 `--bg-glass` 透出，各内容区透明、抬升元素用 `--bg-glass-fill`，规则集中在 `styles/vibrancy.css`；弹层也是毛玻璃（半透明底色 + `backdrop-filter`，`index.html` 里的 `#popup-backdrop` 滤镜负责挡住身后的清晰文字，不能删），通话窗口除外；统一用 `--popup-*` 变量和 `styles/popup.css`（描边 + 阴影），新增弹层要把根类名加进去
 - macOS 不渲染 `AppTitleBar`，由 `AppLayout` 的 `.drag-strip`（顶部 48px）拖动窗口。拖拽区会吞掉点击且无视 z-index，新增会出现在窗口顶部的弹层或可点击元素时，要加进 `styles/reset.css` 的 no-drag 列表
 - Windows / Linux 仍是纯色背景 + `AppTitleBar` 自绘按钮
 

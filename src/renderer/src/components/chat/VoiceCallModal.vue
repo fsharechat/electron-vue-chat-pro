@@ -134,6 +134,8 @@ onUnmounted(() => {
   height: 360px;
   border-radius: 16px;
   overflow: hidden;
+  /* 不透明底，避免透出后面的消息 */
+  background: #1f3d2a;
   cursor: grab;
   box-shadow: 0 20px 60px rgba(0,0,0,0.5);
   user-select: none;
