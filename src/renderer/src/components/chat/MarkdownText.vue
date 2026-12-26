@@ -175,6 +175,15 @@ const rendered = computed(() => {
   padding: 0;
 }
 .markdown-text :deep(p) { margin: 0; }
+/* reset.css 清掉了列表的圆点和缩进，这里恢复（缩进要留够，否则符号会落到气泡外） */
+.markdown-text :deep(ul),
+.markdown-text :deep(ol) { padding-left: 1.6em; }
+.markdown-text :deep(ul) { list-style: disc; }
+.markdown-text :deep(ol) { list-style: decimal; }
+.markdown-text :deep(ul ul),
+.markdown-text :deep(ol ul) { list-style: circle; }
+/* 任务列表（- [ ]）已有复选框，不再显示圆点 */
+.markdown-text :deep(li:has(> input[type="checkbox"])) { list-style: none; }
 .markdown-text :deep(hr) {
   border: none;
   border-top: 1px solid var(--border-table);

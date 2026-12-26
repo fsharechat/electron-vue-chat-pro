@@ -6,6 +6,13 @@ export interface ChangelogEntry {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: '1.8.10',
+    date: '2026-12-26',
+    items: [
+      '修复 Markdown 消息里的列表不显示圆点和序号的问题，嵌套列表按层级缩进',
+    ]
+  },
+  {
     version: '1.8.9',
     date: '2026-12-25',
     items: [
