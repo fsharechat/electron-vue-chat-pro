@@ -6,6 +6,13 @@ export interface ChangelogEntry {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: '1.9.0',
+    date: '2026-12-26',
+    items: [
+      'macOS 版整个主界面改为毛玻璃半透明效果，会话列表、聊天区、输入区和好友页都透出桌面背景，并加深次要文字保证清晰',
+    ]
+  },
+  {
     version: '1.8.10',
     date: '2026-12-26',
     items: [

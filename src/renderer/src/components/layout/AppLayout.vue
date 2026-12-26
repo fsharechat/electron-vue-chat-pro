@@ -75,7 +75,6 @@ onUnmounted(() => {
   background: var(--bg-base);
   overflow: hidden;
 }
-:global([data-vibrancy] .app-layout) { background: transparent; }
 
 .app-content {
   background: var(--bg-base);

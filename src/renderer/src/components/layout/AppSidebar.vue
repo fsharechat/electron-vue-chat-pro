@@ -171,9 +171,9 @@ function loginOut() {
   -webkit-app-region: drag;
 }
 
-/* macOS 毛玻璃：底色半透明；桌面颜色不可控，图标提一档对比度 */
+/* macOS 毛玻璃：着色由 .app-layout 统一铺（见 styles/vibrancy.css）；桌面颜色不可控，图标提一档对比度 */
 :global([data-vibrancy] .app-layout > .sidebar) {
-  background: var(--bg-glass);
+  background: transparent;
   /* 顶部给系统红绿灯让位 */
   padding-top: 42px;
 }

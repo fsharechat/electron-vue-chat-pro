@@ -13,6 +13,9 @@
   --bg-sidebar:    #11111e;
   /* 毛玻璃之上的着色层（仅 macOS） */
   --bg-glass: rgba(17, 17, 30, 0.35);
+  /* 毛玻璃上的抬升填充（气泡、搜索框、置顶/hover），半透明以透出底层 */
+  --bg-glass-fill: rgba(255, 255, 255, 0.09);
+  --accent-glass: rgba(99, 102, 241, 0.28);
   /* Legacy aliases (keep for compat) */
   --bg-primary:    #0c0c16;
   --bg-secondary:  #11111e;
@@ -91,6 +94,8 @@
   --bg-float:      #e0e0ee;
   --bg-sidebar:    #eaeaf5;
   --bg-glass: rgba(234, 234, 245, 0.35);
+  --bg-glass-fill: rgba(255, 255, 255, 0.45);
+  --accent-glass: rgba(99, 102, 241, 0.18);
   --bg-primary:    #f7f7fc;
   --bg-secondary:  #ffffff;
   --bg-tertiary:   #f2f2fa;

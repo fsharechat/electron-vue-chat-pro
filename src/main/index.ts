@@ -32,7 +32,7 @@ function getResourcePath(...paths: string[]): string {
 function createWindow(): void {
   mainWindow = new BrowserWindow({
     ...WIN_SIZE_LOGIN,
-    // macOS：窗口底层用系统毛玻璃，由渲染层决定哪些区域透出（侧边栏和登录页）。
+    // macOS：窗口底层用系统毛玻璃，由渲染层决定哪些区域透出（见 styles/vibrancy.css）。
     // 不能再叠加 transparent:true，否则会丢掉系统圆角和阴影。
     // visualEffectState 固定 active，失焦时毛玻璃不褪成纯色。
     // 窗口按钮用系统红绿灯，悬浮在 64px 宽的侧边栏顶部；其他平台用 AppTitleBar 里的自绘按钮。

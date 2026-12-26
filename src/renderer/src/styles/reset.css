@@ -8,7 +8,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
-/* 毛玻璃窗口：根背景透明，不透明底色由各内容区自己铺 */
+/* 毛玻璃窗口：根背景透明，着色见 vibrancy.css */
 [data-vibrancy] body { background: transparent; }
 /* macOS 顶部拖拽带（AppLayout .drag-strip）会吞掉鼠标事件且无视 z-index：
    可能出现在窗口顶部的控件和弹层都要在此排除，新增全屏弹层时记得补上 */
