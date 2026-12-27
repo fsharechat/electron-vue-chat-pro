@@ -213,17 +213,9 @@ function loginOut() {
   border-radius: 50%;
   border: 2px solid var(--bg-sidebar);
 }
-/* 伪元素做涟漪，主元素保持静止；transform/opacity 仅走合成层，不触发 repaint */
-.status-dot::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-}
+/* 保持静态：常驻的 infinite 动画会让窗口空闲时也逐帧合成（macOS 毛玻璃下尤其明显），GPU 占用高 */
 .online  { background: var(--color-online); }
-.online::after  { background: var(--color-online); animation: pulse-online  2.5s ease-out infinite; }
 .offline { background: var(--danger); }
-.offline::after { background: var(--danger); animation: pulse-offline 2.5s ease-out infinite; }
 
 /* ── Divider ─────────────────────────────── */
 .divider {

@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: '1.9.2',
+    date: '2026-12-27',
+    items: [
+      '修复深色模式下选中置顶会话后没有选中背景色的问题',
+      '鼠标移到置顶会话上时底色会变化',
+      '在线状态圆点改为静态显示，降低 Windows、Linux 版空闲时的 CPU、GPU 占用',
+    ]
+  },
+  {
     version: '1.9.1',
     date: '2026-12-26',
     items: [

@@ -129,10 +129,12 @@ function select() { convStore.selectConversation(props.conversation.conversation
   border-radius: 0 2px 2px 0;
   transition: transform var(--dur-normal) var(--ease-out);
 }
-.conv-item:hover { background: var(--bg-elevated); }
-.conv-item.active { background: var(--accent-subtle); }
-.conv-item.active::before { transform: translateY(-50%) scaleY(1); }
 .conv-item.pinned { background: var(--bg-elevated); }
+.conv-item:hover { background: var(--bg-elevated); }
+.conv-item.pinned:hover { background: var(--bg-float); }
+/* 选中要盖过置顶底色，放在最后 */
+.conv-item.active, .conv-item.active:hover { background: var(--accent-subtle); }
+.conv-item.active::before { transform: translateY(-50%) scaleY(1); }
 .conv-item.pinned::after {
   content: '';
   position: absolute;
