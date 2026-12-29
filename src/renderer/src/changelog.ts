@@ -6,6 +6,13 @@ export interface ChangelogEntry {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: '1.9.3',
+    date: '2026-12-29',
+    items: [
+      '加宽聊天消息的显示区域，长消息最宽可到对侧头像的位置，减少换行',
+    ]
+  },
+  {
     version: '1.9.2',
     date: '2026-12-27',
     items: [

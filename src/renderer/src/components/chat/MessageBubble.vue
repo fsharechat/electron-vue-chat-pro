@@ -582,7 +582,8 @@ async function downloadFile() {
 }
 
 /* Bubble container */
-.bubble-wrap { display: flex; flex-direction: column; max-width: 68%; }
+/* 最宽到对侧头像列内沿：88px = 两侧各留 头像 34px + 间距 10px */
+.bubble-wrap { display: flex; flex-direction: column; max-width: calc(100% - 88px); }
 .sender-name {
   font-size: 11px;
   font-weight: 500;
@@ -623,6 +624,7 @@ async function downloadFile() {
   font-size: 13.5px;
   line-height: 1.6;
   word-break: break-word;
+  min-width: 0; /* 长代码块时让气泡收缩，不把已读状态挤出去 */
   max-width: 100%;
 }
 .bubble-other {
