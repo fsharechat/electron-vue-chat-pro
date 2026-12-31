@@ -162,7 +162,7 @@ const upgradedSrc = ref(cachedImg?.upgradedSrc ?? '')
 // 首次(缩略图)加载后锁定显示框;原图稍后到达时框不再变化
 const imgBox = ref<{ w: number; h: number } | null>(cachedImg?.box ?? null)
 const imageImgProps = computed(() => {
-  const base = 'border-radius:4px;display:block'
+  const base = 'display:block'
   if (imgBox.value) {
     return { style: `width:${imgBox.value.w}px;height:${imgBox.value.h}px;object-fit:cover;${base}` }
   }
@@ -383,7 +383,7 @@ async function downloadFile() {
             <span v-else-if="messageStatus === 4" :class="readCountText === '全部已读' ? 'read' : 'unread'">{{ readCountText }}</span>
           </template>
         </div>
-        <div class="bubble" :class="{ 'bubble-self': isSelf, 'bubble-other': !isSelf }">
+        <div class="bubble" :class="{ 'bubble-self': isSelf, 'bubble-other': !isSelf, 'bubble-media': isImage || isVideo || !!locationData }">
           <MarkdownText v-if="isText" :content="textContent" :streaming="!!(message as any).streaming" :message-id="message.messageId" :emojis="emojis" />
           <div v-else-if="isAudio" class="audio-msg" :style="{ width: audioMsgWidth }" @click="toggleAudio">
             <span class="audio-duration">{{ audioInfo.duration }}"</span>
@@ -482,8 +482,6 @@ async function downloadFile() {
   position: relative;
   display: block;
   line-height: 0;
-  border-radius: 4px;
-  overflow: hidden;
   background: #000;
 }
 .video-wrap.playable { cursor: pointer; }
@@ -647,7 +645,28 @@ async function downloadFile() {
   word-break: break-all;
 }
 
-.img-msg { cursor: zoom-in; }
+/* 图片 / 视频 / 位置：不要气泡底色和内边距，圆角由外层统一裁切 */
+.bubble-media {
+  position: relative;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  overflow: hidden;
+}
+/* 淡描边盖在内容上面，避免白底截图和聊天背景混在一起，也不占尺寸 */
+.bubble-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: inherit;
+  pointer-events: none;
+}
+/* 位置卡片自带的描边和圆角只在引用块里用，这里交给外层 */
+.bubble-media :deep(.location-card) { border: none; border-radius: 0; }
+
+.img-msg { display: flex; cursor: zoom-in; }
 
 /* Audio */
 .audio-msg {

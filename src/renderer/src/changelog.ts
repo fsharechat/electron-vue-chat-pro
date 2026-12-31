@@ -6,6 +6,14 @@ export interface ChangelogEntry {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: '1.9.4',
+    date: '2026-12-31',
+    items: [
+      '图片、视频和位置消息去掉气泡边框，直接显示内容，圆角加大',
+      '查看大图时可按住图片拖动；滚轮以鼠标位置为中心缩放，双击放大或还原',
+    ]
+  },
+  {
     version: '1.9.3',
     date: '2026-12-29',
     items: [

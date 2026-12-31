@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { clampView, zoomAt, type View } from './zoomPan'
 
 const props = defineProps<{
   images: { id: string; src: string }[]
@@ -9,19 +10,33 @@ const props = defineProps<{
 const emit = defineEmits<{ (e: 'close'): void }>()
 
 const index = ref(Math.min(Math.max(props.startIndex, 0), props.images.length - 1))
-const scale = ref(1)
+const view = ref<View>({ scale: 1, x: 0, y: 0 })
+const imgRef = ref<HTMLImageElement>()
+const dragging = ref(false)
 const current = computed(() => props.images[index.value])
+
+const imgSize = () => ({ w: imgRef.value?.offsetWidth ?? 0, h: imgRef.value?.offsetHeight ?? 0 })
+const winSize = () => ({ w: window.innerWidth, h: window.innerHeight })
+
+function resetView() {
+  dragging.value = false
+  view.value = { scale: 1, x: 0, y: 0 }
+}
+function zoomTo(scale: number, e: MouseEvent) {
+  const win = winSize()
+  view.value = zoomAt(view.value, scale, { x: e.clientX - win.w / 2, y: e.clientY - win.h / 2 }, imgSize(), win)
+}
 
 function prev() {
   if (index.value > 0) {
     index.value--
-    scale.value = 1
+    resetView()
   }
 }
 function next() {
   if (index.value < props.images.length - 1) {
     index.value++
-    scale.value = 1
+    resetView()
   }
 }
 function onKey(e: KeyboardEvent) {
@@ -31,11 +46,44 @@ function onKey(e: KeyboardEvent) {
 }
 function onWheel(e: WheelEvent) {
   e.preventDefault()
-  scale.value = Math.min(5, Math.max(0.2, scale.value * (e.deltaY < 0 ? 1.1 : 0.9)))
+  if (dragging.value || !e.deltaY) return
+  zoomTo(view.value.scale * (e.deltaY < 0 ? 1.1 : 0.9), e)
+}
+function onDblclick(e: MouseEvent) {
+  if (view.value.scale === 1) zoomTo(2, e)
+  else resetView()
 }
 
-onMounted(() => window.addEventListener('keydown', onKey))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+// 按住拖动，任何缩放倍数下都可以
+let last = { x: 0, y: 0 }
+function onPointerDown(e: PointerEvent) {
+  if (e.button !== 0) return
+  // 捕获后鼠标移出图片或窗口也能继续拖，松手时也不会误触遮罩的点击关闭
+  imgRef.value?.setPointerCapture?.(e.pointerId)
+  last = { x: e.clientX, y: e.clientY }
+  dragging.value = true
+}
+function onPointerMove(e: PointerEvent) {
+  if (!dragging.value) return
+  const { scale, x, y } = view.value
+  view.value = clampView({ scale, x: x + e.clientX - last.x, y: y + e.clientY - last.y }, imgSize(), winSize())
+  last = { x: e.clientX, y: e.clientY }
+}
+function onPointerEnd() {
+  dragging.value = false
+}
+function onResize() {
+  view.value = clampView(view.value, imgSize(), winSize())
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', onKey)
+  window.addEventListener('resize', onResize)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKey)
+  window.removeEventListener('resize', onResize)
+})
 </script>
 
 <template>
@@ -43,10 +91,17 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     <div class="iv-mask" @click.self="emit('close')" @wheel="onWheel">
       <img
         v-if="current"
+        ref="imgRef"
         class="iv-img"
+        :class="{ dragging }"
+        draggable="false"
         :src="current.src"
-        :style="{ transform: `scale(${scale})` }"
-        @dblclick="scale = 1"
+        :style="{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }"
+        @dblclick="onDblclick"
+        @pointerdown="onPointerDown"
+        @pointermove="onPointerMove"
+        @pointerup="onPointerEnd"
+        @pointercancel="onPointerEnd"
       />
       <button v-if="index > 0" class="iv-nav iv-prev" @click.stop="prev">‹</button>
       <button v-if="index < images.length - 1" class="iv-nav iv-next" @click.stop="next">›</button>
@@ -65,6 +120,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
 }
 .iv-img {
   max-width: 90vw;
@@ -72,7 +128,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   border-radius: 4px;
   transition: transform 0.15s ease-out;
   user-select: none;
+  touch-action: none;
+  cursor: grab;
 }
+/* 拖动时去掉过渡，图片才能跟手 */
+.iv-img.dragging { cursor: grabbing; transition: none; }
 .iv-nav {
   position: absolute;
   top: 50%;

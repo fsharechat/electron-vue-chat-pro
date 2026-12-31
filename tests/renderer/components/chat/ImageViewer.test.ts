@@ -39,4 +39,44 @@ describe('ImageViewer', () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     expect(wrapper.emitted('close')).toBeTruthy()
   })
+  // jsdom 没有布局和 PointerEvent：手动给图片尺寸，用 MouseEvent 代替（窗口固定 1024×768）
+  function mountSized() {
+    wrapper = mount(ImageViewer, { props: { images, startIndex: 1 } })
+    const img = q('.iv-img')!
+    Object.defineProperty(img, 'offsetWidth', { value: 800 })
+    Object.defineProperty(img, 'offsetHeight', { value: 600 })
+    return img
+  }
+  async function fire(el: HTMLElement, type: string, x: number, y: number) {
+    el.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: x, clientY: y }))
+    await wrapper.vm.$nextTick()
+  }
+
+  it('放大后可拖动，松手后停止，不触发关闭', async () => {
+    const img = mountSized()
+    await fire(img, 'dblclick', 512, 384)
+    expect(img.style.transform).toBe('translate(0px, 0px) scale(2)')
+    await fire(img, 'pointerdown', 500, 400)
+    await fire(img, 'pointermove', 450, 430)
+    expect(img.style.transform).toBe('translate(-50px, 30px) scale(2)')
+    await fire(img, 'pointerup', 450, 430)
+    await fire(img, 'pointermove', 300, 300)
+    expect(img.style.transform).toBe('translate(-50px, 30px) scale(2)')
+    expect(wrapper.emitted('close')).toBeFalsy()
+  })
+
+  it('没放大时也能拖动', async () => {
+    const img = mountSized()
+    await fire(img, 'pointerdown', 500, 400)
+    await fire(img, 'pointermove', 450, 430)
+    expect(img.style.transform).toBe('translate(-50px, 30px) scale(1)')
+  })
+
+  it('切换图片后缩放和位置复位', async () => {
+    const img = mountSized()
+    await fire(img, 'dblclick', 600, 400)
+    q('.iv-next')!.click()
+    await wrapper.vm.$nextTick()
+    expect(q('.iv-img')!.style.transform).toBe('translate(0px, 0px) scale(1)')
+  })
 })
